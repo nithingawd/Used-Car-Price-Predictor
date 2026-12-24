@@ -1,0 +1,168 @@
+/* The ring and drum share the same cards so the transition preserves their order. */
+.cp-works-wheel {
+  --wheel-ring-y: clamp(148px, 22svh, 177px);
+  --wheel-drum-radius: 270px;
+  container-type: inline-size;
+  position: relative;
+  height: clamp(490px, 64svh, 560px);
+  overflow: clip;
+  isolation: isolate;
+  border: 1px solid var(--cp-border);
+  border-radius: 16px;
+  color: var(--cp-ink);
+  background: radial-gradient(ellipse at 48% 46%, var(--cp-subtle), var(--cp-surface) 72%);
+  perspective: 890px;
+  cursor: grab;
+  touch-action: pan-x;
+  user-select: none;
+}
+.cp-works-wheel:active { cursor: grabbing; }
+.cp-works-wheel button { cursor: pointer; color: inherit; font: inherit; }
+.cp-works-wheel :is(button, a):focus-visible,
+.cp-works-wheel:focus-visible {
+  outline: 2px solid var(--cp-primary);
+  outline-offset: -2px;
+}
+.cp-wheel-drum {
+  position: absolute;
+  inset: 47% auto auto 48%;
+  transform-style: preserve-3d;
+  transition: transform 560ms var(--cp-ease);
+}
+.cp-works-wheel[data-open] .cp-wheel-drum {
+  transform: translateZ(calc(-1 * var(--wheel-drum-radius)));
+}
+.cp-wheel-card {
+  --ring-x: min(23cqw, 240px);
+  --ring-y: var(--wheel-ring-y);
+  --face-scale: 0.60;
+  --drum-turn: 0deg;
+  --drum-depth: 0px;
+  --drum-bow: 0px;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  place-items: center;
+  align-content: center;
+  width: min(235px, 22cqw);
+  height: 133px;
+  position: absolute;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--cp-border-strong);
+  background: var(--cp-surface);
+  box-shadow: 0 12px 24px #0002;
+  line-height: 1.12;
+  backface-visibility: hidden;
+  transform: translate(-50%, -50%) translateX(var(--drum-bow))
+    translate(calc(sin(var(--orbit)) * var(--ring-x)), calc(-1 * cos(var(--orbit)) * var(--ring-y)))
+    rotateX(var(--drum-turn)) translateZ(var(--drum-depth)) scale(var(--face-scale));
+  transition: transform 560ms var(--cp-ease), opacity 320ms ease, border-color 180ms ease;
+}
+.cp-wheel-card > span { font-size: 19px; font-weight: 600; max-width: 17ch; }
+.cp-wheel-card strong {
+  font-family: var(--cp-font-ui, system-ui);
+  font-size: 35px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+}
+.cp-wheel-card small { font-size: 16px; color: var(--cp-muted); }
+.cp-wheel-card:hover,
+.cp-wheel-card[aria-current="true"] { border-color: var(--cp-primary); }
+.cp-works-wheel[data-open] .cp-wheel-card {
+  --ring-x: 0px;
+  --ring-y: 0px;
+  --face-scale: 1;
+  --drum-turn: calc(var(--offset) * 40deg);
+  --drum-depth: var(--wheel-drum-radius);
+  --drum-bow: var(--bow);
+  opacity: 0;
+  pointer-events: none;
+}
+.cp-works-wheel[data-open] .cp-wheel-card[data-near] { opacity: 0.68; pointer-events: auto; }
+.cp-works-wheel[data-open] .cp-wheel-card[aria-current="true"] { opacity: 1; }
+.cp-wheel-intro {
+  position: absolute;
+  top: 47%;
+  left: 48%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  color: var(--cp-ink);
+  pointer-events: none;
+}
+.cp-wheel-intro strong { font-size: clamp(22px, 3vw, 38px); letter-spacing: -0.05em; }
+.cp-wheel-intro span { color: var(--cp-muted); font-size: 13px; }
+.cp-works-wheel[data-open] .cp-wheel-intro { visibility: hidden; }
+.cp-wheel-detail {
+  position: absolute;
+  top: 47%;
+  left: 4%;
+  width: 27%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.cp-wheel-detail :is(h2, p, dl) { margin: 0; }
+.cp-wheel-detail p { color: var(--cp-muted); font-size: 13px; }
+.cp-wheel-detail h2 {
+  padding: 5px 0;
+  font-size: clamp(21px, 2.4vw, 36px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+.cp-wheel-detail .cp-wheel-chosen { color: var(--cp-primary); }
+.cp-wheel-detail dl { margin-top: 16px; padding: 0; }
+.cp-wheel-detail dl div { display: flex; gap: 8px; padding-block: 5px; }
+.cp-wheel-detail dt { color: var(--cp-muted); }
+.cp-wheel-detail dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cp-works-wheel .cp-wheel-index {
+  position: absolute;
+  inset: 24px 24px auto auto;
+  width: min(19%, 175px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cp-wheel-index button {
+  display: block;
+  width: 100%;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cp-muted);
+  text-align: right;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.cp-wheel-index button:is(:hover, [aria-current="true"]) {
+  background: var(--cp-subtle);
+  color: var(--cp-ink);
+}
+.cp-wheel-index button[aria-current="true"] { font-weight: 600; }
+.cp-wheel-controls {
+  position: absolute;
+  display: flex;
+  gap: 8px;
+  bottom: 16px;
+  left: 16px;
+}
+.cp-wheel-controls[hidden] { display: none; }
+.cp-wheel-controls button {
+  padding: 5px 12px;
+  border: 1px solid var(--cp-border-strong);
+  border-radius: 6px;
+  background: var(--cp-surface);
+}
+.cp-wheel-controls button:hover { background: var(--cp-subtle); }
+.cp-wheel-controls button:disabled { opacity: 0.5; cursor: default; }
+.cp-works-wheel .cp-wheel-table-link {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+  color: var(--cp-ink);
+  text-underline-offset: 3px;
+}
+#full-benchmark { scroll-margin-top: 88px; }

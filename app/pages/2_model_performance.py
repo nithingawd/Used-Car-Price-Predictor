@@ -7,8 +7,7 @@ from carprice.config import get_config
 from carprice.insights import FACTOR_LABELS
 import components  # noqa: F401  (puts src/ on the import path)
 from components.charts import error_histogram, predicted_vs_actual, segment_chart
-from components.data import model_card, report_figure, report_table
-from components.palette import PRIMARY_TINT
+from components.data import report_figure, report_table
 from components.ui import (
     chart_card,
     format_inr,
@@ -65,43 +64,6 @@ def headline_cards(final: pd.Series, coverage: pd.Series) -> None:
         f"The 80% price range contained the true price for {coverage['coverage_pct']:.1f}% of "
         f"{int(coverage['n_test']):,} held-out cars: {coverage['verdict']}."
     )
-
-
-def comparison_table() -> None:
-    """Untuned 5-fold CV benchmark with the chosen algorithm highlighted (7.4.2)."""
-    cv = report_table("cv_results")
-    card = report_table("train_vs_test")
-    chosen = model_card()["model_name"].split(" ")[0]
-    shown = cv[["model_id", "log_rmse_mean", "log_rmse_std", "r2_mean", "inr_mae"]].rename(
-        columns={
-            "model_id": "Model",
-            "log_rmse_mean": "CV log RMSE",
-            "log_rmse_std": "± std",
-            "r2_mean": "CV R²",
-            "inr_mae": "CV MAE (₹)",
-        }
-    )
-    styled = shown.style.apply(
-        lambda row: [
-            f"background-color: {PRIMARY_TINT}; font-weight: 600" if row["Model"] == chosen else ""
-            for _ in row
-        ],
-        axis=1,
-    ).format(
-        {"CV log RMSE": "{:.4f}", "± std": "{:.4f}", "CV R²": "{:.4f}", "CV MAE (₹)": format_inr}
-    )
-    with panel("benchmark"):
-        section_header("Ten algorithms compared before tuning (5-fold CV on training data)")
-        st.dataframe(styled, hide_index=True, width="stretch")
-        test = card[card["split"].str.startswith("test")].iloc[0]
-        cv_row = card[card["split"].str.contains("out-of-fold")].iloc[0]
-        st.html(
-            '<p class="cp-caption">The highlighted algorithm was tuned and chosen. Tuned, it '
-            "scored "
-            f"{cv_row['rmse_log']:.4f} log RMSE in cross-validation and {test['rmse_log']:.4f} on "
-            "the "
-            "held-out test set, so the CV estimate held up.</p>"
-        )
 
 
 def accuracy_charts(predictions: pd.DataFrame, final: pd.Series) -> None:
@@ -178,6 +140,11 @@ def performance() -> bool:
         f"How accurate the model was on {int(final['n_test']):,} cars it "
         "never saw in training, and where it is weaker.",
     )
+    st.page_link(
+        "pages/4_compare_algorithms.py",
+        label="Compare the algorithms",
+        icon=":material/compare_arrows:",
+    )
     headline_cards(final, report_table("interval_coverage").iloc[0])
     accuracy_charts(
         report_table("test_predictions").rename(
@@ -186,7 +153,6 @@ def performance() -> bool:
         final,
     )
     segment_section()
-    comparison_table()
     drivers_section()
     return True
 

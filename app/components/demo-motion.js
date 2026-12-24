@@ -14,10 +14,23 @@
   function positionTab() {
     const nav = document.querySelector(navSelector);
     if (!nav) return;
+    const current = nav.querySelector(linkSelector + '[aria-current="page"]');
+    const parentPath = document.querySelector('[data-nav-parent]')?.dataset.navParent;
+    const parent = !current && parentPath
+      ? [...nav.querySelectorAll(linkSelector)].find(item => item.pathname.endsWith('/' + parentPath))
+      : null;
+    const previousParent = nav.querySelector('[data-section-current]');
+    if (previousParent !== parent) {
+      previousParent?.removeAttribute('data-section-current');
+      parent?.setAttribute('data-section-current', '');
+    }
     const link = nav.querySelector(linkSelector + ':hover')
       || nav.querySelector(linkSelector + ':focus-visible')
-      || nav.querySelector(linkSelector + '[aria-current="page"]');
-    if (!link) return;
+      || current || parent;
+    if (!link) {
+      delete nav.dataset.slideReady;
+      return;
+    }
     const track = nav.getBoundingClientRect();
     const tab = link.getBoundingClientRect();
     nav.style.setProperty('--cp-tab-x', (tab.left - track.left - nav.clientLeft) + 'px');

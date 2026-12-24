@@ -57,6 +57,7 @@ Entries are numbered D-001 to D-044 in the order they were made; each heading is
 | [D-047](#d-047) | Post-8 | Laptop showroom, sliding navigation and live estimator reveal |
 | [D-048](#d-048) | Post-8 | Roll the headline estimate with Number Flow |
 | [D-049](#d-049) | Post-8 | Expand the showroom and pair the estimator cards |
+| [D-050](#d-050) | Post-8 | Compare the algorithm benchmark in a Works Wheel subpage |
 
 ---
 
@@ -965,6 +966,20 @@ Entries are numbered D-001 to D-044 in the order they were made; each heading is
 - **Reason** — The native controls keep keyboard interactions and model prefill in the Streamlit session. Fixed-height card pairs fit laptop viewports and let users scroll longer forms and explanations within each card.
 - **Evidence** — `app/components/showroom.py`, `app/static/` (generated right-facing studio cutouts), `app/estimator.py`, [shadcn Combobox](https://ui.shadcn.com/docs/components/base/combobox) and [UI Library Segmented control](https://uilibrary.dev/components/segmented-control).
 - **Impact / how to reverse** — Revert the showroom markup, rotation and estimator layout changes. Prediction and comparison values still come from the existing model pipeline and report data.
+
+---
+
+<a id="d-050"></a>
+
+### D-050: Compare the algorithms in a Works Wheel subpage
+
+- **Date / Phase** — 2026-12-25 / after Phase 8
+- **Context** — The student requested the Works Wheel in a dedicated subpage under Model performance.
+- **Options considered** — Add the React and Tailwind component and its build stack, or adapt the ring and drum interaction to the existing Streamlit app.
+- **Decision** — Use a linked Streamlit subpage with the wheel and the full benchmark table. Sort the wheel by mean untuned cross-validation log RMSE, display metrics from the saved benchmark, and report the tuned winner's cross-validation and held-out scores separately.
+- **Reason** — The candidates share the same training folds, which makes the untuned scores directly comparable. The local CSS and JavaScript keep the ring and drum interaction available offline within the current stack.
+- **Evidence** — `app/pages/4_compare_algorithms.py`, `reports/tables/cv_results.csv`, `reports/tables/train_vs_test.csv` and [Works Wheel by Crafter UI](https://21st.dev/@crafterui/components/works-wheel).
+- **Impact / how to reverse** — Remove the subpage and local wheel assets, then restore the comparison table to Model performance.
 
 ---
 

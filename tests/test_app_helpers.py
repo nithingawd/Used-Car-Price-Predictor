@@ -241,6 +241,19 @@ def test_estimator_keeps_home_form_values() -> None:
     assert app.segmented_control(key="transmission_type").value == "Automatic"
 
 
+def test_algorithm_comparison_uses_the_saved_benchmark() -> None:
+    """The comparison subpage shows the saved CV scores in its wheel and table."""
+    app = AppTest.from_file(HOME, default_timeout=APP_TIMEOUT).run()
+    app.switch_page("pages/2_model_performance.py").run()
+    assert any(link.proto.label == "Compare the algorithms" for link in app.get("page_link"))
+    app.switch_page("pages/4_compare_algorithms.py").run()
+    assert not app.exception
+    wheel = next(item.value for item in app.get("html") if 'class="cp-works-wheel"' in item.value)
+    cv = pd.read_csv(get_config().paths.tables_dir / "cv_results.csv")
+    assert wheel.count('class="cp-wheel-card"') == len(cv) == len(app.dataframe[0].value)
+    assert all(f"<strong>{score:.4f}</strong>" in wheel for score in cv["log_rmse_mean"])
+
+
 @pytest.mark.parametrize(
     "page",
     [

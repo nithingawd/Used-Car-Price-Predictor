@@ -148,7 +148,7 @@ header[data-testid="stHeader"] {
   font-size: var(--cp-fs-sm);
   font-weight: 500;
 }
-[data-testid="stTopNavLink"][aria-current="page"] {
+[data-testid="stTopNavLink"]:is([aria-current="page"], [data-section-current]) {
   background: var(--cp-ink);
   --cp-tab-label: var(--cp-bg);
 }
@@ -156,7 +156,7 @@ header[data-testid="stHeader"] {
   background: transparent;
 }
 [data-testid="stTopNav"][data-slide-ready]:has([data-testid="stTopNavLink"]:is(:hover, :focus-visible))
-  [data-testid="stTopNavLink"][aria-current="page"] {
+  [data-testid="stTopNavLink"]:is([aria-current="page"], [data-section-current]) {
   --cp-tab-label: var(--cp-ink);
 }
 [data-testid="stTopNav"][data-slide-ready] [data-testid="stTopNavLink"]:hover,

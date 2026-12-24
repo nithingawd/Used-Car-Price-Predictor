@@ -43,6 +43,11 @@ def main() -> None:
         st.Page("pages/1_market_explorer.py", title="Market explorer"),
         st.Page("pages/2_model_performance.py", title="Model performance"),
         st.Page("pages/3_about_and_data.py", title="About and data"),
+        st.Page(
+            "pages/4_compare_algorithms.py",
+            title="Compare the algorithms",
+            visibility="hidden",
+        ),
     ]
     st.navigation(pages, position="top").run()
 
