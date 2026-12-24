@@ -64,8 +64,14 @@ def on_model_change() -> None:
 
 
 def init_state(predictor: PricePredictor, specs: pd.DataFrame) -> None:
-    """First visit: the most common car in the training data, with its typical age and km."""
-    if "brand" in st.session_state:
+    """Restore the shared form or initialize it from the most common training car."""
+    inputs = current_inputs()
+    if all(value is not None for value in inputs.values()):
+        # Home and the standalone page give the same widgets different IDs.
+        st.session_state.update(inputs)
+        return
+    if "estimator_inputs" in st.session_state:
+        st.session_state.update(st.session_state["estimator_inputs"])
         return
     top = specs.sort_values("n_training_rows", ascending=False).iloc[0]
     st.session_state["brand"], st.session_state["model"] = top["brand"], top["model"]
@@ -96,18 +102,26 @@ def vehicle_inputs(predictor: PricePredictor, specs: pd.DataFrame) -> None:
         key="brand",
         on_change=on_brand_change,
         format_func=display_label,
+        required=True,
+        filter_mode="contains",
     )
     st.selectbox(
         "Model",
         models_of(specs, st.session_state["brand"]),
         key="model",
         on_change=on_model_change,
+        required=True,
+        filter_mode="contains",
         help="Listed most common first. Choosing a model fills in "
         "its typical engine, power, mileage, seats and fuel.",
     )
     st.slider("Vehicle age (years)", 0, get_config().gui.age_slider_max, key="vehicle_age")
     st.selectbox(
-        "Seller type", sorted(predictor.schema["categories"]["seller_type"]), key="seller_type"
+        "Seller type",
+        sorted(predictor.schema["categories"]["seller_type"]),
+        key="seller_type",
+        required=True,
+        filter_mode="contains",
     )
 
 
@@ -129,18 +143,20 @@ def engine_inputs(predictor: PricePredictor) -> None:
     """Fuel, transmission, engine, power, mileage and seats."""
     section_header("Engine and fuel")
     schema = predictor.schema
-    st.radio(
+    st.segmented_control(
         "Fuel type",
         sorted(schema["categories"]["fuel_type"]),
         key="fuel_type",
-        horizontal=True,
+        required=True,
         format_func=display_label,
+        width="stretch",
     )
-    st.radio(
+    st.segmented_control(
         "Transmission",
         sorted(schema["categories"]["transmission_type"]),
         key="transmission_type",
-        horizontal=True,
+        required=True,
+        width="stretch",
     )
     left, right = st.columns(2)
     ranges = schema["ranges"]
@@ -170,7 +186,9 @@ def engine_inputs(predictor: PricePredictor) -> None:
             key="max_power",
             format="%.1f",
         )
-        st.selectbox("Seats", schema["seats_allowed"], key="seats")
+        st.selectbox(
+            "Seats", schema["seats_allowed"], key="seats", required=True, filter_mode="contains"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -218,41 +236,40 @@ def similar_message(car: CarSpec, similar: dict[str, Any] | None) -> str:
 def result_card(estimate: dict[str, Any], stale: bool) -> None:
     """The estimate (largest element), its 80% range, context and cautions."""
     result, car = estimate["result"], estimate["car"]
-    with panel("result"):
-        status = (
-            '<span class="cp-pill">Inputs changed: press Estimate price to update</span>'
-            if stale
-            else ""
+    status = (
+        '<span class="cp-pill">Inputs changed: press Estimate price to update</span>'
+        if stale
+        else ""
+    )
+    st.html(
+        '<p class="cp-estimate-label">Estimated price for this '
+        f"{display_label(car.brand)} {car.model}</p>"
+        f'<p class="cp-estimate{" cp-estimate-stale" if stale else ""}">'
+        f'<span data-estimate-inr="{round(result.price_inr)}">'
+        f"{format_inr(result.price_inr)}</span></p>"
+        f'<p class="cp-estimate-meta"><strong class="cp-num">'
+        f"{format_lakh(result.price_inr)}</strong>"
+        f'<span>Likely between <strong class="cp-num">{format_inr(result.lower_inr)}</strong>'
+        f' and <strong class="cp-num">{format_inr(result.upper_inr)}</strong> (80% range)'
+        f"</span></p>{status}"
+    )
+    st.plotly_chart(
+        range_bar(result.lower_inr, result.price_inr, result.upper_inr),
+        config=PLOTLY_CONFIG,
+        width="stretch",
+    )
+    info_note(similar_message(car, estimate["similar"]))
+    if result.cautions:
+        info_note(
+            "Treat this estimate with care.",
+            kind="caution",
+            title="Lower confidence.",
+            items=result.cautions,
         )
-        st.html(
-            '<p class="cp-estimate-label">Estimated price for this '
-            f"{display_label(car.brand)} {car.model}</p>"
-            f'<p class="cp-estimate{" cp-estimate-stale" if stale else ""}">'
-            f'<span data-estimate-inr="{round(result.price_inr)}">'
-            f"{format_inr(result.price_inr)}</span></p>"
-            f'<p class="cp-estimate-meta"><strong class="cp-num">'
-            f"{format_lakh(result.price_inr)}</strong>"
-            f'<span>Likely between <strong class="cp-num">{format_inr(result.lower_inr)}</strong>'
-            f' and <strong class="cp-num">{format_inr(result.upper_inr)}</strong> (80% range)'
-            f"</span></p>{status}"
-        )
-        st.plotly_chart(
-            range_bar(result.lower_inr, result.price_inr, result.upper_inr),
-            config=PLOTLY_CONFIG,
-            width="stretch",
-        )
-        info_note(similar_message(car, estimate["similar"]))
-        if result.cautions:
-            info_note(
-                "Treat this estimate with care.",
-                kind="caution",
-                title="Lower confidence.",
-                items=result.cautions,
-            )
-        st.html(
-            f'<p class="cp-caption">{result.model_version} · answered in '
-            f"{estimate['seconds']:.2f} s</p>"
-        )
+    st.html(
+        f'<p class="cp-caption">{result.model_version} · answered in '
+        f"{estimate['seconds']:.2f} s</p>"
+    )
 
 
 def result_column(estimate: dict[str, Any] | None) -> None:
@@ -351,12 +368,14 @@ def whatif_panel(estimate: dict[str, Any]) -> None:
 
 
 def panels(estimate: dict[str, Any] | None) -> None:
-    """Why and compare stacked under the result, full column width so labels never squeeze
-    the bars (what-if goes full width below)."""
+    """Show the market comparison to the left of the price explanation."""
     if estimate is None or "result" not in estimate:
         return
-    why_panel(estimate)
-    compare_panel(estimate)
+    left, right = st.columns(2, gap="large")
+    with left:
+        compare_panel(estimate)
+    with right:
+        why_panel(estimate)
 
 
 # ---------------------------------------------------------------------------
@@ -447,7 +466,7 @@ def batch_tab(predictor: PricePredictor, specs: pd.DataFrame) -> None:
 
 
 def single_tab(predictor: PricePredictor, specs: pd.DataFrame) -> None:
-    """Form on the left (about 40%); result and its panels on the right (about 60%)."""
+    """Show the input and result cards above the comparison and explanation."""
     init_state(predictor, specs)
     if "estimate" not in st.session_state:
         run_estimate(predictor, current_inputs())
@@ -456,13 +475,15 @@ def single_tab(predictor: PricePredictor, specs: pd.DataFrame) -> None:
         vehicle_inputs(predictor, specs)
         condition_inputs(predictor)
         engine_inputs(predictor)
+        inputs = current_inputs()
+        st.session_state["estimator_inputs"] = inputs
         if st.button("Estimate price", type="primary", width="stretch"):
             with st.spinner("Estimating..."):
-                run_estimate(predictor, current_inputs())
-    with right:
-        result_column(st.session_state.get("estimate"))
-        panels(st.session_state.get("estimate"))
+                run_estimate(predictor, inputs)
     estimate = st.session_state.get("estimate")
+    with right, panel("result"):
+        result_column(estimate)
+    panels(estimate)
     if estimate is not None and "result" in estimate:
         whatif_panel(estimate)
 

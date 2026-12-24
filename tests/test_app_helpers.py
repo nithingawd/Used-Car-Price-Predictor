@@ -28,6 +28,7 @@ from carprice.market import (  # noqa: E402
 )
 from carprice.predict import CarSpec, PricePredictor  # noqa: E402
 from components.batch import check_upload  # noqa: E402
+from components.showroom import FEATURED_CARS  # noqa: E402
 from components.ui import format_inr, format_lakh  # noqa: E402
 
 HOME = str(APP_DIR / "Home.py")
@@ -187,12 +188,10 @@ def test_home_runs_and_prices_default_car(home: AppTest) -> None:
     """Home shows featured cars and its embedded estimator prices the default car."""
     assert not home.exception
     showroom = next(item.value for item in home.get("html") if 'class="cp-hero"' in item.value)
+    assert 10 <= len(FEATURED_CARS) <= 15
+    assert "cp-gallery-controls" not in showroom and "cp-reveal-heading" not in showroom
     brands = PricePredictor().schema["brands"]
-    for brand, model, name, asset in [
-        ("Porsche", "Panamera", "Porsche Panamera", "panamera"),
-        ("Bmw", "3", "BMW 3 Series", "bmw"),
-        ("Mini", "Cooper", "Mini Cooper", "cooper"),
-    ]:
+    for asset, brand, model, name in FEATURED_CARS:
         assert model in brands[brand]
         assert name in showroom and f"app/static/{asset}.webp" in showroom
         assert (APP_DIR / "static" / f"{asset}.webp").is_file()
@@ -216,15 +215,30 @@ def test_brand_filters_models_and_prefills(home: AppTest) -> None:
 
 
 def test_estimate_button_updates_result(home: AppTest) -> None:
-    """Pressing Estimate price re-prices the car shown in the form."""
+    """The estimate uses the selected car and both segmented controls."""
     home.selectbox(key="brand").set_value("Honda").run()
+    home.segmented_control(key="fuel_type").select("Petrol")
+    home.segmented_control(key="transmission_type").select("Automatic")
     home.button[0].click().run()
     assert not home.exception
     estimate = home.session_state["estimate"]
     assert estimate["car"].brand == "Honda"
+    assert estimate["car"].fuel_type == "Petrol"
+    assert estimate["car"].transmission_type == "Automatic"
     price = estimate["result"].price_inr
     html = next(item.value for item in home.get("html") if "data-estimate-inr=" in item.value)
     assert f'data-estimate-inr="{round(price)}">{format_inr(price)}</span>' in html
+
+
+def test_estimator_keeps_home_form_values() -> None:
+    """Switching to the standalone estimator keeps the shared form populated."""
+    app = AppTest.from_file(HOME, default_timeout=APP_TIMEOUT).run()
+    app.selectbox(key="brand").set_value("Toyota").run()
+    app.segmented_control(key="transmission_type").select("Automatic").run()
+    app.switch_page("estimator.py").run()
+    assert not app.exception
+    assert app.selectbox(key="brand").value == "Toyota"
+    assert app.segmented_control(key="transmission_type").value == "Automatic"
 
 
 @pytest.mark.parametrize(

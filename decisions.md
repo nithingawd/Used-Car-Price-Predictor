@@ -56,6 +56,7 @@ Entries are numbered D-001 to D-044 in the order they were made; each heading is
 | [D-046](#d-046) | Post-8 | Floating dock for top navigation |
 | [D-047](#d-047) | Post-8 | Laptop showroom, sliding navigation and live estimator reveal |
 | [D-048](#d-048) | Post-8 | Roll the headline estimate with Number Flow |
+| [D-049](#d-049) | Post-8 | Expand the showroom and pair the estimator cards |
 
 ---
 
@@ -950,6 +951,20 @@ Entries are numbered D-001 to D-044 in the order they were made; each heading is
 - **Reason** — The laptop demo can animate without a network connection or new install step. The vanilla component preserves the last displayed value across Streamlit reruns and honors reduced-motion preferences.
 - **Evidence** — `app/components/number-flow-0.6.2.mjs`, `app/components/demo-motion.js`, [vanilla documentation](https://number-flow.barvian.me/vanilla) and [pinned browser bundle](https://esm.sh/number-flow@0.6.2/es2022/number-flow.bundle.mjs).
 - **Impact / how to reverse** — Remove the module and its initialization. The result card already renders a plain-text price as its fallback.
+
+---
+
+<a id="d-049"></a>
+
+### D-049: Expand the showroom and pair the estimator cards
+
+- **Date / Phase** — 2026-12-25 / after Phase 8
+- **Context** — The student requested hands-free car rotation, a larger lineup, no intro copy below the hero, searchable inputs, segmented choices and paired laptop-height cards.
+- **Options considered** — Embed separate React controls or adapt Streamlit's existing React Aria comboboxes and segmented controls to the linked designs.
+- **Decision** — Rotate 12 supported cars every three seconds in visible tabs under normal motion settings. Remove the carousel controls and the introductory copy, retaining the hero link to the live estimator. Keep required, searchable comboboxes for Brand, Model, Seller type and Seats, and required sliding segments for Fuel type and Transmission. Pair the scrollable inputs and price result, then pair Compare on the left with Why this price on the right.
+- **Reason** — The native controls keep keyboard interactions and model prefill in the Streamlit session. Fixed-height card pairs fit laptop viewports and let users scroll longer forms and explanations within each card.
+- **Evidence** — `app/components/showroom.py`, `app/static/` (generated right-facing studio cutouts), `app/estimator.py`, [shadcn Combobox](https://ui.shadcn.com/docs/components/base/combobox) and [UI Library Segmented control](https://uilibrary.dev/components/segmented-control).
+- **Impact / how to reverse** — Revert the showroom markup, rotation and estimator layout changes. Prediction and comparison values still come from the existing model pipeline and report data.
 
 ---
 

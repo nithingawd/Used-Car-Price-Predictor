@@ -231,6 +231,21 @@ html, body, [data-testid="stAppViewContainer"] {
 }
 [class*="st-key-card-"] > [data-testid="stVerticalBlock"] { gap: var(--cp-s3); }
 
+/* Both estimator rows keep their card frames in view on a laptop. */
+:is(.st-key-card-inputs, .st-key-card-result, .st-key-card-compare, .st-key-card-why) {
+  flex: none !important;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+:is(.st-key-card-inputs, .st-key-card-result) {
+  height: clamp(320px, calc(100svh - 272px), 520px) !important;
+}
+:is(.st-key-card-compare, .st-key-card-why) {
+  height: min(428px, calc(100svh - 128px)) !important;
+}
+
 /* Form groups inside the input panel: hairline between groups, more space above than below */
 .st-key-card-inputs [data-testid="stElementContainer"]:has(.cp-section):not(:first-child) {
   border-top: 1px solid var(--cp-border);
@@ -361,6 +376,86 @@ html, body, [data-testid="stAppViewContainer"] {
 .stMultiSelect [role="group"]:focus-within {
   border-color: var(--cp-primary);
   box-shadow: 0 0 0 3px var(--cp-primary-ring);
+}
+
+/* Searchable estimator comboboxes use Streamlit's React Aria input and portal. */
+.st-key-card-inputs .stSelectbox [role="group"] {
+  min-height: 36px;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius);
+  background: var(--cp-surface);
+}
+.st-key-card-inputs .stSelectbox input[role="combobox"] { box-shadow: none; }
+.st-key-card-inputs .stSelectbox [role="group"] > button { color: var(--cp-muted); }
+.st-key-card-inputs .stSelectbox [role="group"]:focus-within {
+  border-color: var(--cp-control-border);
+}
+body:has(.st-key-card-inputs input[aria-expanded="true"])
+  [data-testid^="stSelectbox"][data-trigger="ComboBox"] {
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius);
+  padding: 4px;
+  box-shadow: 0 8px 24px #0002;
+}
+body:has(.st-key-card-inputs input[aria-expanded="true"])
+  [data-testid^="stSelectbox"][data-trigger="ComboBox"] [role="option"] {
+  border-radius: var(--cp-radius-sm);
+}
+body:has(.st-key-card-inputs input[aria-expanded="true"])
+  [data-testid^="stSelectbox"][data-trigger="ComboBox"] [role="option"]:is([data-focused], [data-hovered]) {
+  background: var(--cp-subtle);
+  color: var(--cp-ink);
+}
+
+/* Fuel and transmission share the same sliding single-selection treatment. */
+.st-key-card-inputs [role="radiogroup"] {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: nowrap;
+  width: 100%;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius);
+  background: var(--cp-subtle);
+}
+.st-key-card-inputs [role="radiogroup"][data-segment-ready]::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: var(--cp-segment-width);
+  transform: translateX(var(--cp-segment-x));
+  border-radius: var(--cp-radius-sm);
+  background: var(--cp-surface);
+  box-shadow: 0 1px 3px #0002;
+  z-index: -1;
+  transition: transform 210ms var(--cp-ease), width 210ms var(--cp-ease);
+}
+.st-key-card-inputs [role="radiogroup"] > button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--cp-radius-sm);
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--cp-muted);
+}
+.st-key-card-inputs [role="radiogroup"] > button[aria-checked="true"] p {
+  color: var(--cp-ink) !important;
+  font-weight: 600;
+}
+.st-key-card-inputs [role="radiogroup"]:not([data-segment-ready]) > button[aria-checked="true"] {
+  background: var(--cp-surface) !important;
+}
+.st-key-card-inputs [role="radiogroup"] > button:focus-visible {
+  outline: 2px solid var(--cp-primary);
+  outline-offset: -2px;
 }
 [data-testid="stNumberInputField"] { font-variant-numeric: tabular-nums; }
 /* Unselected radio outlines reach 3:1 against the card in both modes */

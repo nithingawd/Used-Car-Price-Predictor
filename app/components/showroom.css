@@ -82,52 +82,16 @@
   font-size: 15px;
   letter-spacing: 0.025em;
 }
-.cp-gallery-controls:not([hidden]) {
-  display: flex;
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  gap: 8px;
-}
-.cp-gallery-controls button {
-  display: grid;
-  place-items: center;
-  min-width: 42px;
-  min-height: 36px;
-  padding-inline: 12px;
-  border: 1px solid #55555D;
-  border-radius: 6px;
-  background: #141417;
-  color: #EDEDEF;
-  cursor: pointer;
-}
-.cp-gallery-controls button:hover { background: #27272A; }
-.cp-showroom :is(a, button):focus-visible {
+.cp-showroom a:focus-visible {
   outline: 2px solid #7C9BFF;
   outline-offset: 4px;
 }
 @keyframes cp-car-in {
   from { opacity: 0; transform: translateX(8px); }
 }
-.cp-reveal-heading {
-  width: min(91%, 1200px);
-  margin: 0 auto;
-  padding: clamp(40px, 7vh, 88px) 0 20px;
-  color: #EDEDEF;
+#price-estimator {
+  padding-top: 24px;
   scroll-margin-top: 80px;
-}
-.cp-reveal-heading h2 {
-  margin: 0;
-  padding: 0;
-  color: inherit;
-  font-size: clamp(40px, 4vw, 64px);
-  line-height: 1.06;
-  letter-spacing: -0.045em;
-}
-.cp-reveal-heading p {
-  color: #A1A1AA;
-  font-size: 16px;
-  margin: 12px 0 0;
 }
 .st-key-home-estimator {
   width: min(91%, 1200px) !important;

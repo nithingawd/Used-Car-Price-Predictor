@@ -5,6 +5,7 @@
   const navSelector = '[data-testid="stTopNav"]';
   const linkSelector = '[data-testid="stTopNavLink"]';
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const galleryIntervalMs = 3000;
   let scheduled = false;
   let currentGallery;
   let estimateFlow;
@@ -32,45 +33,32 @@
     if (!gallery) return;
 
     const slides = [...gallery.querySelectorAll('figure')];
-    const controls = gallery.querySelector('.cp-gallery-controls');
-    const play = controls.querySelector('[data-play]');
     let index = 0;
-    let playing = !motion.matches;
     let timer;
 
-    function show(step) {
+    function showNext() {
       slides[index].hidden = true;
-      index = (index + step + slides.length) % slides.length;
+      index = (index + 1) % slides.length;
       slides[index].hidden = false;
     }
 
     function resetTimer() {
       clearInterval(timer);
-      play.textContent = playing ? 'Pause' : 'Play';
-      if (playing && !gallery.matches(':hover, :focus-within') && !document.hidden) {
-        timer = setInterval(() => show(1), 5200);
+      if (!motion.matches && !document.hidden) {
+        timer = setInterval(showNext, galleryIntervalMs);
       }
     }
 
-    controls.addEventListener('click', (event) => {
-      const button = event.target.closest('button');
-      if (!button) return;
-      if (button === play) playing = !playing;
-      else show(Number(button.dataset.step));
-      resetTimer();
-    });
-    for (const event of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) {
-      gallery.addEventListener(event, () => requestAnimationFrame(resetTimer));
-    }
+    motion.addEventListener('change', resetTimer);
     document.addEventListener('visibilitychange', resetTimer);
     currentGallery = {
       gallery,
       stop() {
         clearInterval(timer);
+        motion.removeEventListener('change', resetTimer);
         document.removeEventListener('visibilitychange', resetTimer);
       },
     };
-    controls.hidden = false;
     resetTimer();
   }
 
@@ -90,6 +78,16 @@
     if (estimateFlow.value !== price) estimateFlow.update(price);
   }
 
+  function positionSegments() {
+    for (const track of document.querySelectorAll('.st-key-card-inputs [role="radiogroup"]')) {
+      const selected = track.querySelector('button[aria-checked="true"]');
+      if (!selected) continue;
+      track.style.setProperty('--cp-segment-x', selected.offsetLeft + 'px');
+      track.style.setProperty('--cp-segment-width', selected.offsetWidth + 'px');
+      track.dataset.segmentReady = '';
+    }
+  }
+
   function refresh() {
     if (scheduled) return;
     scheduled = true;
@@ -97,6 +95,7 @@
       scheduled = false;
       positionTab();
       updateEstimate();
+      positionSegments();
       const gallery = document.querySelector('.cp-gallery');
       if (gallery !== (currentGallery?.gallery ?? null)) mountGallery(gallery);
     });
@@ -106,7 +105,7 @@
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['aria-current'],
+    attributeFilter: ['aria-current', 'aria-checked', 'data-estimate-inr'],
   });
   for (const event of ['pointerover', 'pointerout', 'focusin', 'focusout']) {
     document.addEventListener(event, (change) => {
