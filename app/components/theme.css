@@ -90,7 +90,6 @@ header[data-testid="stHeader"] {
   background: var(--cp-surface);
   border-bottom: 1px solid var(--cp-border);
 }
-[data-testid="stTopNav"] { gap: var(--cp-s1); }
 /* Wordmark beside the brand mark (st.logo takes an image only) */
 :is(div, button):has(> img[data-testid="stHeaderLogo"]) {
   display: flex;
@@ -106,19 +105,68 @@ header[data-testid="stHeader"] {
   color: var(--cp-ink);
   white-space: nowrap;
 }
-[data-testid="stTopNavLink"] {
-  border-radius: var(--cp-radius-sm);
-  padding: var(--cp-s1) var(--cp-s3);
-  transition: background-color 150ms var(--cp-ease);
+/* Slide tabs (D-047), layered under Streamlit's native links. */
+[data-testid="stTopNav"] {
+  position: relative;
+  isolation: isolate;
+  width: 620px;
+  max-width: 100%;
+  min-width: 0;
+  justify-content: center;
+  margin-inline: auto;
+  padding: 4px;
+  border: 1px solid var(--cp-border);
+  border-radius: 999px;
+  background: var(--cp-surface);
 }
-[data-testid="stTopNavLink"] p { font-size: var(--cp-fs-md); font-weight: 500; color: var(--cp-muted); }
-[data-testid="stTopNavLink"]:hover { background: var(--cp-subtle); }
-[data-testid="stTopNavLink"]:hover p { color: var(--cp-ink); }
-[data-testid="stTopNavLink"][aria-current="page"] { background: var(--cp-subtle); }
-[data-testid="stTopNavLink"][aria-current="page"] p { color: var(--cp-ink); }
-[data-testid="stTopNavLink"]:focus-visible {
+[data-testid="stTopNav"][data-slide-ready]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--cp-tab-width);
+  height: var(--cp-tab-height);
+  transform: translate(var(--cp-tab-x), var(--cp-tab-y));
+  border-radius: 999px;
+  background: var(--cp-ink);
+  pointer-events: none;
+  z-index: -1;
+  transition: transform 240ms var(--cp-ease), width 240ms var(--cp-ease);
+}
+[data-testid="stTopNav"] :is([data-testid="stTopNavLink"], [data-testid="stTopNavSection"]) {
+  justify-content: center;
+  min-height: 34px;
+  margin: 0;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: transparent;
+  --cp-tab-label: var(--cp-muted);
+}
+[data-testid="stTopNavLink"] p {
+  color: var(--cp-tab-label);
+  white-space: nowrap;
+  font-size: var(--cp-fs-sm);
+  font-weight: 500;
+}
+[data-testid="stTopNavLink"][aria-current="page"] {
+  background: var(--cp-ink);
+  --cp-tab-label: var(--cp-bg);
+}
+[data-testid="stTopNav"][data-slide-ready] [data-testid="stTopNavLink"] {
+  background: transparent;
+}
+[data-testid="stTopNav"][data-slide-ready]:has([data-testid="stTopNavLink"]:is(:hover, :focus-visible))
+  [data-testid="stTopNavLink"][aria-current="page"] {
+  --cp-tab-label: var(--cp-ink);
+}
+[data-testid="stTopNav"][data-slide-ready] [data-testid="stTopNavLink"]:hover,
+[data-testid="stTopNav"][data-slide-ready]:not(:has([data-testid="stTopNavLink"]:hover))
+  [data-testid="stTopNavLink"]:focus-visible {
+  --cp-tab-label: var(--cp-bg);
+}
+[data-testid="stTopNav"] :is(a, button):focus-visible {
   outline: 2px solid var(--cp-primary);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 /* ---- Layout ------------------------------------------------------------------------- */
@@ -372,7 +420,7 @@ button[aria-pressed="true"] p,
   }
   .cp-estimate { font-size: 40px; }
 }
-@media (max-width: 640px) {
+@media (max-width: 1000px) {
   :is(div, button):has(> img[data-testid="stHeaderLogo"])::after { content: none; }
 }
 @media (max-width: 480px) {

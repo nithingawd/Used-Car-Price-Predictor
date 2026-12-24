@@ -31,7 +31,7 @@ CHROME_CANDIDATES = [
     Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
 ]
 PAGES = {
-    "estimator": "",
+    "estimator": "estimator",
     "market_explorer": "market_explorer",
     "model_performance": "model_performance",
     "about_and_data": "about_and_data",

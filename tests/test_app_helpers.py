@@ -184,8 +184,18 @@ def home() -> AppTest:
 
 
 def test_home_runs_and_prices_default_car(home: AppTest) -> None:
-    """The estimator renders without exceptions and prices the default car."""
+    """Home shows featured cars and its embedded estimator prices the default car."""
     assert not home.exception
+    showroom = next(item.value for item in home.get("html") if 'class="cp-hero"' in item.value)
+    brands = PricePredictor().schema["brands"]
+    for brand, model, name, asset in [
+        ("Porsche", "Panamera", "Porsche Panamera", "panamera"),
+        ("Bmw", "3", "BMW 3 Series", "bmw"),
+        ("Mini", "Cooper", "Mini Cooper", "cooper"),
+    ]:
+        assert model in brands[brand]
+        assert name in showroom and f"app/static/{asset}.webp" in showroom
+        assert (APP_DIR / "static" / f"{asset}.webp").is_file()
     estimate = home.session_state["estimate"]
     assert estimate["result"].price_inr > 0
     assert len(estimate["factors"]) == get_config().prediction.explanation_factors
@@ -215,7 +225,12 @@ def test_estimate_button_updates_result(home: AppTest) -> None:
 
 @pytest.mark.parametrize(
     "page",
-    ["pages/1_market_explorer.py", "pages/2_model_performance.py", "pages/3_about_and_data.py"],
+    [
+        "estimator.py",
+        "pages/1_market_explorer.py",
+        "pages/2_model_performance.py",
+        "pages/3_about_and_data.py",
+    ],
 )
 def test_other_pages_render(page: str) -> None:
     """Every page renders with no exception and exactly one H1."""

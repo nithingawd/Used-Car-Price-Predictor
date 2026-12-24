@@ -175,7 +175,8 @@ make lint        # ruff check + ruff format --check on the whole repository
 │   ├── report_facts.py       derived figures quoted in the report
 │   └── provenance.py         number-to-source checks for written documents
 ├── app/
-│   ├── Home.py               entry point and price estimator
+│   ├── Home.py               showroom landing page and navigation
+│   ├── estimator.py          single-car and batch price estimator
 │   ├── pages/                market explorer, model performance, about and data
 │   └── components/           theme.css, palette, UI pieces, charts, loaders, batch checks
 ├── .streamlit/config.toml    light and dark themes

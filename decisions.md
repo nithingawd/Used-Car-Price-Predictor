@@ -53,6 +53,7 @@ Entries are numbered D-001 to D-044 in the order they were made; each heading is
 | [D-043](#d-043) | 8 | Scope not delivered, and why |
 | [D-044](#d-044) | 8 | Resolution of the remaining open questions |
 | [D-045](#d-045) | Post-8 | GUI redesign: new visual system replaces A7 in the app |
+| [D-047](#d-047) | Post-8 | Laptop showroom, sliding navigation and live estimator reveal |
 
 ---
 
@@ -905,6 +906,20 @@ Entries are numbered D-001 to D-044 in the order they were made; each heading is
 - **Not changed:** The static report figures (matplotlib, the SHAP PNG) keep the A7 palette they were published with. The A7 constants remain in `palette.py` for `viz.py`. The SHAP image on the Model performance page therefore still shows A7 teal (see open questions).
 - **Evidence:** `.impeccable/surfaces/app-home-py.md` (direction contract), `tests/test_theme.py` (contrast at least 4.5:1 for text and 3:1 for chart series, in both modes).
 - **Impact / how to reverse:** Revert the GUI section of `palette.py`, `.streamlit/config.toml` and `app/components/theme.css`.
+
+---
+
+<a id="d-047"></a>
+
+### D-047: Open the demo with a car showroom
+
+- **Date / Phase** — 2026-12-24 / after Phase 8
+- **Context** — The student supplied a dark automotive reference and requested Slide Tabs, rotating cars supported by the predictor, and a scroll reveal of the app.
+- **Options considered** — Build a separate frontend or adapt the linked interactions to the existing Streamlit app.
+- **Decision** — Keep native Streamlit page links and animate a sliding pill beneath them. Show three locally served studio illustrations of supported models (Porsche Panamera, BMW 3 Series and Mini Cooper) with manual controls and automatic rotation. Apply a scroll-linked perspective transform to the live estimator and also give it a direct route.
+- **Reason** — The laptop demo can load its car images locally, and both routes use the same estimator implementation. Reduced-motion preferences disable the scroll reveal and start the carousel paused.
+- **Evidence** — `app/components/showroom.css`, `app/components/demo-motion.js`, `models/input_schema.json`, [Slide Tabs](https://21st.dev/@minhxthanh/components/slide-tabs) and [Container Scroll Animation](https://ui.aceternity.com/components/container-scroll-animation). The generated WebP assets are under `app/static/`, the folder served by Streamlit for local static files.
+- **Impact / how to reverse** — Restore the estimator as the default route in `app/Home.py`, remove the showroom files and assets, and restore the previous navigation CSS.
 
 ---
 
