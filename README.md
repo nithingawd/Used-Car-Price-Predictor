@@ -63,7 +63,8 @@ python tasks.py setup            # Windows: py -3.11 tasks.py setup
 ```bash
 make all      # clean data, EDA figures, split, train, evaluate, prediction reports
 make test     # pytest suite
-make app      # Streamlit app at http://localhost:8501
+make app    
+mingw32-make app  # Streamlit app at http://localhost:8501
 ```
 
 Every `make` target has a `python tasks.py <target>` equivalent:

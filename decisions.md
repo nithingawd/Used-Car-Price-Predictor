@@ -53,6 +53,7 @@ Entries are numbered D-001 to D-044 in the order they were made; each heading is
 | [D-043](#d-043) | 8 | Scope not delivered, and why |
 | [D-044](#d-044) | 8 | Resolution of the remaining open questions |
 | [D-045](#d-045) | Post-8 | GUI redesign: new visual system replaces A7 in the app |
+| [D-046](#d-046) | Post-8 | Floating dock for top navigation |
 | [D-047](#d-047) | Post-8 | Laptop showroom, sliding navigation and live estimator reveal |
 
 ---
@@ -906,6 +907,20 @@ Entries are numbered D-001 to D-044 in the order they were made; each heading is
 - **Not changed:** The static report figures (matplotlib, the SHAP PNG) keep the A7 palette they were published with. The A7 constants remain in `palette.py` for `viz.py`. The SHAP image on the Model performance page therefore still shows A7 teal (see open questions).
 - **Evidence:** `.impeccable/surfaces/app-home-py.md` (direction contract), `tests/test_theme.py` (contrast at least 4.5:1 for text and 3:1 for chart series, in both modes).
 - **Impact / how to reverse:** Revert the GUI section of `palette.py`, `.streamlit/config.toml` and `app/components/theme.css`.
+
+---
+
+<a id="d-046"></a>
+
+### D-046: Add a floating dock to the top navigation
+
+- **Date / Phase** — 2026-12-24 / after Phase 8
+- **Context** — The student requested the Aceternity Floating Dock for switching between the four app pages.
+- **Options considered** — Style the built-in top navigation or mount a custom dock with its own page links.
+- **Decision** — Style the built-in navigation with existing light and dark theme tokens. Use an ink marker for the current page, pointer magnification on desktop, and compact icon targets with full accessible names on narrow screens.
+- **Reason** — Native links keep Streamlit's routing, keyboard behavior, and overflow menu. CSS provides the dock interaction within the fixed stack.
+- **Evidence** — `app/components/theme.css` and the [Aceternity Floating Dock reference](https://ui.aceternity.com/components/floating-dock).
+- **Impact / how to reverse** — Revert the dock rules in `app/components/theme.css` to restore the previous top tabs.
 
 ---
 

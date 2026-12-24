@@ -122,12 +122,12 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.sm}"
   nav-link:
-    textColor: "{colors.muted}"
+    textColor: "{colors.ink}"
     typography: "{typography.label}"
     rounded: "{rounded.sm}"
-    padding: "4px 12px"
+    padding: "0 8px"
   nav-link-active:
-    backgroundColor: "{colors.subtle}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
   note:
     backgroundColor: "{colors.subtle}"
@@ -169,7 +169,7 @@ What it refuses: the template look of a default Streamlit app (red accent, sideb
 - Zinc neutral ramp, one blue action colour, one amber highlight per view.
 - Geist throughout, tabular figures for every number.
 - Flat surfaces, 1px borders, 8px cards, 6px controls.
-- Top-tab navigation in a white header; no sidebar.
+- Floating page dock in the sticky header.
 - Every chart framed as title, chart, one-sentence takeaway.
 
 ## Colors
@@ -231,9 +231,9 @@ A cool zinc greyscale with a saturated blue for action and a warm amber kept for
 
 ## Layout
 
-Top navigation in a white header with a bottom hairline; the brand mark and wordmark on the left, page tabs beside them, the theme menu on the right. Content sits in a 1200px column with 80px top padding and 48px bottom. The estimator splits roughly 40/60: inputs on the left grouped into Vehicle, Condition, and Engine and fuel (hairline plus 16px between groups), result cards stacked on the right; full-width cards follow underneath. Vertical rhythm between blocks is 16px; inside cards 12px.
+A floating navigation dock sits between the brand mark and the theme menu in the sticky header. The dock shows page icons and names on desktop. On narrow screens, the icons keep their full accessible names and 44 px targets. An ink marker identifies the current page, and desktop pointer hover magnifies the hovered icon and its immediate neighbors. Content sits in a 1200px column with 80px top padding and 48px bottom. The estimator splits roughly 40/60: inputs on the left grouped into Vehicle, Condition, and Engine and fuel (hairline plus 16px between groups), result cards stacked on the right; full-width cards follow underneath. Vertical rhythm between blocks is 16px; inside cards 12px.
 
-Spacing uses the 4px scale (4, 8, 12, 16, 24, 32, 48). Below 960px every column row stacks to full width with 16px side gutters; below 640px the wordmark hides and only the mark remains; below 480px card padding drops to 16px.
+Spacing uses the 4px scale (4, 8, 12, 16, 24, 32, 48). Below 960px every column row stacks to full width with 16px side gutters; at 800px and below the wordmark hides and the dock switches to icons; below 480px card padding drops to 16px.
 
 ## Elevation & Depth
 

@@ -18,7 +18,7 @@ OWN-WORLD: A zinc neutral ramp (page #FAFAFA, surface #FFFFFF, border #E4E4E7, i
 
 STORY: The examiner opens the estimator, sees a priced car straight away, changes an input, re-estimates, reads why, then checks Model performance and the About page for evidence.
 
-FIRST VIEWPORT: A sticky header with a wordmark and top tabs. H1 and a one-line lede. On the left (40%), the input panel with Vehicle, Condition, and Engine and fuel groups, and a full-width primary button. On the right (60%), the result panel is the dominant region: a muted label, the estimate in large Geist semibold tabular figures, a lakh and 80% range line, the range bar with an amber marker, a note on similar listings, and a provenance line.
+FIRST VIEWPORT: A sticky header with the brand mark and a floating page dock. H1 and a one-line lede. On the left (40%), the input panel with Vehicle, Condition, and Engine and fuel groups, and a full-width primary button. On the right (60%), the result panel is the dominant region: a muted label, the estimate in large Geist semibold tabular figures, a lakh and 80% range line, the range bar with an amber marker, a note on similar listings, and a provenance line.
 
 FORM: canon (standing exit chosen on the decision page); seed:37032769f1568db8. Signature move: the range bar with one amber estimate marker, echoed as the single amber highlight on each page that ranks or compares data (Market explorer, Model performance); text-and-table pages such as About and data carry no amber.
 
