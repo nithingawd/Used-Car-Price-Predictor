@@ -228,7 +228,8 @@ def result_card(estimate: dict[str, Any], stale: bool) -> None:
             '<p class="cp-estimate-label">Estimated price for this '
             f"{display_label(car.brand)} {car.model}</p>"
             f'<p class="cp-estimate{" cp-estimate-stale" if stale else ""}">'
-            f"{format_inr(result.price_inr)}</p>"
+            f'<span data-estimate-inr="{round(result.price_inr)}">'
+            f"{format_inr(result.price_inr)}</span></p>"
             f'<p class="cp-estimate-meta"><strong class="cp-num">'
             f"{format_lakh(result.price_inr)}</strong>"
             f'<span>Likely between <strong class="cp-num">{format_inr(result.lower_inr)}</strong>'

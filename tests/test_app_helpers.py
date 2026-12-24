@@ -220,7 +220,11 @@ def test_estimate_button_updates_result(home: AppTest) -> None:
     home.selectbox(key="brand").set_value("Honda").run()
     home.button[0].click().run()
     assert not home.exception
-    assert home.session_state["estimate"]["car"].brand == "Honda"
+    estimate = home.session_state["estimate"]
+    assert estimate["car"].brand == "Honda"
+    price = estimate["result"].price_inr
+    html = next(item.value for item in home.get("html") if "data-estimate-inr=" in item.value)
+    assert f'data-estimate-inr="{round(price)}">{format_inr(price)}</span>' in html
 
 
 @pytest.mark.parametrize(

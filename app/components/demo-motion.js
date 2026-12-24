@@ -7,6 +7,8 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let scheduled = false;
   let currentGallery;
+  let estimateFlow;
+  let estimatePath;
 
   function positionTab() {
     const nav = document.querySelector(navSelector);
@@ -72,12 +74,29 @@
     resetTimer();
   }
 
+  function updateEstimate() {
+    const target = document.querySelector('[data-estimate-inr]');
+    if (!target || !customElements.get('number-flow')) return;
+    if (!estimateFlow || estimatePath !== location.pathname) {
+      estimateFlow = document.createElement('number-flow');
+      estimateFlow.locales = 'en-IN';
+      estimateFlow.numberPrefix = '₹ ';
+      estimatePath = location.pathname;
+    }
+
+    // Streamlit replaces the result markup on reruns, so keep the rolling digits.
+    if (estimateFlow.parentElement !== target) target.replaceChildren(estimateFlow);
+    const price = Number(target.dataset.estimateInr);
+    if (estimateFlow.value !== price) estimateFlow.update(price);
+  }
+
   function refresh() {
     if (scheduled) return;
     scheduled = true;
     requestAnimationFrame(() => {
       scheduled = false;
       positionTab();
+      updateEstimate();
       const gallery = document.querySelector('.cp-gallery');
       if (gallery !== (currentGallery?.gallery ?? null)) mountGallery(gallery);
     });
@@ -96,5 +115,6 @@
   }
   addEventListener('resize', refresh);
   document.fonts.ready.then(refresh);
+  customElements.whenDefined('number-flow').then(refresh);
   refresh();
 })();

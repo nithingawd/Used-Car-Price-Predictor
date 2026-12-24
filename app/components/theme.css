@@ -258,7 +258,7 @@ html, body, [data-testid="stAppViewContainer"] {
   height: 100%;
 }
 
-/* The estimate: the largest element on the page, and the app's one authored motion */
+/* The estimate is the largest number on the page. */
 .cp-estimate-label { font-size: var(--cp-fs-md); font-weight: 500; color: var(--cp-muted); margin: 0; }
 .cp-estimate {
   font-size: var(--cp-fs-3xl);
@@ -268,7 +268,6 @@ html, body, [data-testid="stAppViewContainer"] {
   color: var(--cp-ink);
   margin: var(--cp-s2) 0 var(--cp-s2) 0;
   font-variant-numeric: tabular-nums;
-  animation: cp-reveal 520ms var(--cp-ease) both;
 }
 .cp-estimate-stale { color: var(--cp-muted); }
 .cp-estimate-meta {
@@ -397,10 +396,6 @@ button[aria-pressed="true"] p,
 [data-testid="stDataFrame"] { border-radius: var(--cp-radius-sm); }
 
 /* ---- Motion ------------------------------------------------------------------------- */
-@keyframes cp-reveal {
-  from { opacity: 0; transform: translateY(4px); filter: blur(4px); }
-  to   { opacity: 1; transform: none; filter: none; }
-}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

@@ -1,5 +1,6 @@
 """Streamlit entry point for the used-car price prediction demo."""
 
+from base64 import b64encode
 from pathlib import Path
 
 from estimator import estimator_page
@@ -29,7 +30,13 @@ def main() -> None:
     load_theme()
     st.logo(str(COMPONENT_DIR / "mark.svg"), size="medium")
     motion = (COMPONENT_DIR / "demo-motion.js").read_text(encoding="utf-8")
-    st.html(f"<script>{motion}</script>", unsafe_allow_javascript=True)
+    number_flow = b64encode((COMPONENT_DIR / "number-flow-0.6.2.mjs").read_bytes()).decode("ascii")
+    # st.html executes classic scripts, so import the bundled ES module from there.
+    st.html(
+        f'<script>import("data:text/javascript;base64,{number_flow}").catch(console.error);'
+        f"{motion}</script>",
+        unsafe_allow_javascript=True,
+    )
     pages = [
         st.Page(home_page, title="Home", default=True),
         st.Page("estimator.py", title="Price estimator", url_path="estimator"),

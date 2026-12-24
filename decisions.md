@@ -55,6 +55,7 @@ Entries are numbered D-001 to D-044 in the order they were made; each heading is
 | [D-045](#d-045) | Post-8 | GUI redesign: new visual system replaces A7 in the app |
 | [D-046](#d-046) | Post-8 | Floating dock for top navigation |
 | [D-047](#d-047) | Post-8 | Laptop showroom, sliding navigation and live estimator reveal |
+| [D-048](#d-048) | Post-8 | Roll the headline estimate with Number Flow |
 
 ---
 
@@ -935,6 +936,20 @@ Entries are numbered D-001 to D-044 in the order they were made; each heading is
 - **Reason** — The laptop demo can load its car images locally, and both routes use the same estimator implementation. Reduced-motion preferences disable the scroll reveal and start the carousel paused.
 - **Evidence** — `app/components/showroom.css`, `app/components/demo-motion.js`, `models/input_schema.json`, [Slide Tabs](https://21st.dev/@minhxthanh/components/slide-tabs) and [Container Scroll Animation](https://ui.aceternity.com/components/container-scroll-animation). The generated WebP assets are under `app/static/`, the folder served by Streamlit for local static files.
 - **Impact / how to reverse** — Restore the estimator as the default route in `app/Home.py`, remove the showroom files and assets, and restore the previous navigation CSS.
+
+---
+
+<a id="d-048"></a>
+
+### D-048: Roll the headline estimate with Number Flow
+
+- **Date / Phase** — 2026-12-24 / after Phase 8
+- **Context** — The student requested the Number Flow animation on price predictions.
+- **Options considered** — Load the library from a CDN at runtime, recreate the effect, or keep a pinned copy of the vanilla browser module in the app.
+- **Decision** — Bundle MIT-licensed Number Flow 0.6.2 locally with its license. Apply it to the headline single-car estimate on both entry points, preserving whole rupees and Indian grouping.
+- **Reason** — The laptop demo can animate without a network connection or new install step. The vanilla component preserves the last displayed value across Streamlit reruns and honors reduced-motion preferences.
+- **Evidence** — `app/components/number-flow-0.6.2.mjs`, `app/components/demo-motion.js`, [vanilla documentation](https://number-flow.barvian.me/vanilla) and [pinned browser bundle](https://esm.sh/number-flow@0.6.2/es2022/number-flow.bundle.mjs).
+- **Impact / how to reverse** — Remove the module and its initialization. The result card already renders a plain-text price as its fallback.
 
 ---
 
